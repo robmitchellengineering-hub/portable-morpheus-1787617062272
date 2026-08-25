@@ -1,0 +1,75 @@
+# Builds the Morpheus desktop installers (Windows NSIS .exe + macOS .dmg) on
+# GitHub Actions, so you don't need to build each OS locally. Push this repo
+# to GitHub and the workflow runs automatically; tag a release (v1.0.0) to
+# publish the installers to a GitHub Release.
+#
+# The matrix builds each target on its native OS (Windows runner for .exe,
+# macOS runner for .dmg) — the reliable way to produce cross-platform desktop
+# installers with electron-builder.
+
+name: Build Morpheus Desktop
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+            artifact: 'Morpheus-Setup-*.exe'
+            name: morpheus-win
+          - os: macos-latest
+            target: mac
+            artifact: 'Morpheus-*.dmg'
+            name: morpheus-mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm install
+
+      - name: Build client
+        run: npm run build:client
+
+      - name: Build desktop installer
+        run: npx electron-builder --${{ matrix.target }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist-desktop/${{ matrix.artifact }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/morpheus-win/*
+            artifacts/morpheus-mac/*
+          generate_release_notes: true

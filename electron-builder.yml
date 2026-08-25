@@ -1,0 +1,35 @@
+appId: com.morpheus.desktop
+productName: Morpheus
+copyright: Copyright © Morpheus
+directories:
+  output: dist-desktop
+# Everything the app needs at runtime. The Node runtime itself is bundled
+# inside the Electron binary — the installer carries the whole local host.
+files:
+  - "server/**"
+  - "client-build/**"
+  - "desktop/main.cjs"
+  - "node_modules/**"
+  - "package.json"
+  - "!**/_source/**"
+  - "!**/.morpheus-data/**"
+  - "!**/dist-desktop/**"
+  - "!**/desktop/client-src/**"
+asar: true
+win:
+  target:
+    - nsis
+  artifactName: Morpheus-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Morpheus
+mac:
+  target:
+    - dmg
+  category: public.app-category.developer-tools
+  artifactName: Morpheus-${version}.${ext}
+  darkModeSupport: true

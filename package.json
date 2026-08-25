@@ -1,0 +1,39 @@
+{
+  "name": "portable-morpheus",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Framework-agnostic AI build mentor. Chat with Morpheus to plan, code, review, and commit real software projects — no Base44 dependency. Bring your own OpenAI-compatible LLM. Runs standalone, as a library, or as a native desktop app (Electron).",
+  "main": "desktop/main.cjs",
+  "exports": {
+    ".": "./server/morpheus.js",
+    "./server": "./server/index.js",
+    "./client": "./client/api.js"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "build:client": "vite build --config desktop/vite.config.js",
+    "desktop:dev": "concurrently -k \"vite --config desktop/vite.config.js\" \"cross-env MORPHEUS_DESKTOP_DEV=1 electron .\"",
+    "dist": "npm run build:client && electron-builder",
+    "dist:win": "npm run build:client && electron-builder --win",
+    "dist:mac": "npm run build:client && electron-builder --mac"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "jszip": "^3.10.1"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3",
+    "vite": "^5.3.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
